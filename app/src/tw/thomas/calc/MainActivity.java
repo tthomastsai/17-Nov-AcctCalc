@@ -61,6 +61,11 @@ public class MainActivity extends Activity implements CalcView.Host {
         Theme.applyBars(this, t);
     }
 
+    @Override protected void onStop() {
+        super.onStop();
+        Icons.apply(this, getSharedPreferences("calc", MODE_PRIVATE).getString("theme", "cream"));   // switched while away, not under the user's finger
+    }
+
     @Override protected void onResume() {
         super.onResume();
         applyPrefs();                                   // back from the settings page

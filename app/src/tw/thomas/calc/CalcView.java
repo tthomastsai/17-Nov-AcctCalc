@@ -210,11 +210,11 @@ public class CalcView extends View {
         float sw = 26 * u;
         float sl = (L + labW + R - digW) / 2f - sw / 2f, sr = sl + sw, st = yc - 3.6f * u, sb = yc + 3.6f * u;
         fill.setColor(Color.BLACK);   // opaque: otherwise the panel inherits the last key's 55% alpha after the first frame
-        fill.setShader(new LinearGradient(0, st, 0, sb, new int[]{0xFF2A2423, 0xFF171313, 0xFF241E1D}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
+        fill.setShader(new LinearGradient(0, st, 0, sb, th.dark ? new int[]{0xFF2A2423, 0xFF171313, 0xFF241E1D} : new int[]{0xFF4D4849, 0xFF3A3637, 0xFF464142}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
         tmp.set(sl, st, sr, sb);
         c.drawRoundRect(tmp, .6f * u, .6f * u, fill);
         fill.setShader(null);
-        stroke.setStrokeWidth(.35f * u); stroke.setColor(0xFF0D0A0A);
+        stroke.setStrokeWidth(.35f * u); stroke.setColor(th.dark ? 0xFF0D0A0A : 0xFF2A2627);   // a softer grey panel on light bodies; dark stays dark so it does not melt into Obsidian
         tmp.inset(.175f * u, .175f * u);
         c.drawRoundRect(tmp, .5f * u, .5f * u, stroke);
         fill.setColor(0x0DFFFFFF);
