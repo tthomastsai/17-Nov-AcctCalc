@@ -327,7 +327,7 @@ const STR = {
   auto_dark_on: ["目前是深色模式，正在使用曜石黑", "Dark mode is on, so Obsidian is in use"],
   theme_light: ["淺色模式下的主題配色", "Colour theme in light mode"],
   tour_replay: ["重看導覽", "Replay the tour"], tour_skip: ["跳過", "Skip"], tour_next: ["下一步", "Next"], tour_start: ["開始使用", "Get started"], tour_more: ["更多操作技巧", "More tips"],
-  get_app: ["在手機上使用", "Use it on your phone"],
+  get_app: ["在行動裝置上使用", "Use it on a phone or tablet"],
   get_android: ["Android：安裝 App", "Android: install the app"],
   get_android_step: ["下載最新版的 APK 檔：", "Download the latest APK:"], get_android_btn: ["下載 APK", "Download APK"],
   get_android_note: ["開啟下載的檔案，依提示允許「安裝不明來源的應用程式」即可安裝。之後有新版時，用同樣方式覆蓋安裝就好。", "Open the downloaded file and allow “Install unknown apps” when asked. Install a newer version the same way, over the old one."],
@@ -420,10 +420,13 @@ function layout() {
   const cw = cv.clientWidth, ch0 = cv.clientHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch0 * dpr);
   W = cv.width; H = cv.height;
-  u = Math.min(W / 100, H / 200);
-  const chFull = Math.min(H - 8 * u, 205 * u);
-  const fixed = 6 * u + 15.3 * u + 27.9 * u + 6 * u + 7 * u;
-  const hk = chFull - fixed, hkS = hk * keyScale, ch = fixed + hkS;
+  // The calculator is 100u wide and 205u tall at full key height. It scales to whichever of width or height runs out
+  // first, counting the chosen key height, so on a wide, short window (a computer) it fills the height instead of
+  // leaving a band of empty space above it.
+  const FIXED = 6 + 15.3 + 27.9 + 6 + 7, KEYS = 205 - FIXED;
+  u = Math.min(W / 100, H / (8 + FIXED + KEYS * keyScale));
+  const fixed = FIXED * u;
+  const hkS = Math.min(KEYS * keyScale * u, H - 8 * u - fixed), ch = fixed + hkS;
   const left0 = (W - 100 * u) / 2, top0 = 4 * u + Math.max(0, H - ch - 8 * u) * align;
   contentL = left0 + 6 * u; contentR = left0 + 94 * u;
   const keysBottom = top0 + ch - 7 * u;
@@ -473,10 +476,10 @@ function drawHead() {
   const sw = 26 * u;   // solar panel, centred in the space between the two
   const sl = (L + labW + R - digW) / 2 - sw / 2, sr = sl + sw, st = yc - 3.6 * u, sb = yc + 3.6 * u;
   fill.c = { r: 0, g: 0, b: 0, a: 1 };   // opaque: otherwise the panel inherits the last key's 55% alpha after the first frame
-  fill.shader = grad(0, st, 0, sb, [argb(0xFF2A2423), argb(0xFF171313), argb(0xFF241E1D)], [0, .6, 1]);
+  fill.shader = grad(0, st, 0, sb, th.dark ? [argb(0xFF2A2423), argb(0xFF171313), argb(0xFF241E1D)] : [argb(0xFF4D4849), argb(0xFF3A3637), argb(0xFF464142)], [0, .6, 1]);   // softer grey on light bodies
   fillRR(sl, st, sr, sb, .6 * u);
   fill.shader = null;
-  ctx.lineWidth = .35 * u; ctx.strokeStyle = "#0D0A0A";
+  ctx.lineWidth = .35 * u; ctx.strokeStyle = th.dark ? "#0D0A0A" : "#2A2627";
   rr(sl + .175 * u, st + .175 * u, sr - .175 * u, sb - .175 * u, .5 * u); ctx.stroke();
   fill.c = argb(0x0DFFFFFF);
   for (let lx = sl + 7.2 * u; lx < sr - u; lx += 7.5 * u) fillRect(lx, st + .35 * u, lx + .3 * u, sb - .35 * u);
@@ -701,6 +704,7 @@ const sheet = document.getElementById("sheet");
 function applyChrome() {
   document.documentElement.style.background = th.bg; document.body.style.background = th.bg;
   document.querySelector('meta[name="theme-color"]').content = th.bg;
+  setFavicon();
   document.title = t("title");
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en-GB";
 }
@@ -727,6 +731,24 @@ function pressable(elm, lip, side, thick, off, blur, sh) {
   const up = () => { timer = setTimeout(() => elm.classList.remove("down"), Math.max(0, 70 - (performance.now() - at))); };
   elm.addEventListener("pointerdown", down);
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => elm.addEventListener(ev, up));
+}
+/* browser-tab icon: the launcher icon's calculator drawn in the current theme's colours */
+function setFavicon() {
+  const keyFill = (row, col) => row === 0 || col === 3 ? th.fn[0] : (col === 0 && row >= 2 ? th.acc[0] : th.num[0]);
+  const keySide = (row, col) => row === 0 || col === 3 ? th.fn[2] : (col === 0 && row >= 2 ? th.acc[2] : th.num[2]);
+  let keys = "";
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+    const x = 9 + col * 11.6, y = 31 + row * 12.4;
+    keys += `<rect x="${x}" y="${y + 1.2}" width="9.4" height="9" rx="2" fill="${keySide(row, col)}"/><rect x="${x}" y="${y}" width="9.4" height="9" rx="2" fill="${keyFill(row, col)}"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 84">` +
+    `<rect x="2" y="3" width="60" height="80" rx="7" fill="${th.dark ? "#141518" : th.bezelLine}"/>` +
+    `<rect x="2" y="1" width="60" height="80" rx="7" fill="${th.bezelTop}"/>` +
+    `<rect x="8" y="7" width="48" height="18" rx="2.5" fill="${th.frame}"/><rect x="10" y="9" width="44" height="14" rx="1.5" fill="${th.dark ? "#8F978C" : "#B2B8AF"}"/>` +
+    keys + `</svg>`;
+  let link = document.querySelector('link[rel="icon"]');
+  if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+  link.type = "image/svg+xml"; link.href = "data:image/svg+xml," + encodeURIComponent(svg);
 }
 function well(elm) {
   elm.style.background = th.dark ? "rgba(0,0,0,.25)" : "rgba(0,0,0,.08)";
