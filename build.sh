@@ -33,7 +33,12 @@ $BT/zipalign -f -p 4 $B/unsigned.apk $B/aligned.apk
 
 echo "== sign"
 KS=${KEYSTORE:-calc.keystore}; PASS=${KEYSTORE_PASS:-calcpass}
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -alias calc -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass "$PASS" -keypass "$PASS" -dname "CN=Calculator, C=TW" >/dev/null 2>&1
+# Every release must be signed with the same key, or Android refuses to install it over the previous one.
+# So a missing keystore stops the build instead of quietly making a new key (set NEW_KEY=1 only for a first build).
+if [ ! -f "$KS" ]; then
+  [ "${NEW_KEY:-}" = 1 ] || { echo "Signing keystore $KS not found. Copy the project's keystore here (or set KEYSTORE); NEW_KEY=1 makes a new one, which cannot update existing installs."; exit 1; }
+  keytool -genkeypair -keystore "$KS" -alias calc -keyalg RSA -keysize 2048 -validity 10000 \
+    -storepass "$PASS" -keypass "$PASS" -dname "CN=Calculator, C=TW" >/dev/null 2>&1
+fi
 $BT/apksigner sign --ks "$KS" --ks-pass pass:"$PASS" --key-pass pass:"$PASS" --out $B/Calculator.apk $B/aligned.apk
 $BT/apksigner verify $B/Calculator.apk && echo "OK -> $B/Calculator.apk"
