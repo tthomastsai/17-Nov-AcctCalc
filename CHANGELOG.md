@@ -9,6 +9,9 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## English
 
 ### Unreleased
+- (nothing yet)
+
+### 3.2.0
 - The launcher icon follows the colour theme chosen in Settings (not the automatic dark-mode switch). It changes when you leave the app; some launchers, Pixel's included, then need the icon put back on the home screen.
 - The solar panel is a softer grey on the light themes.
 - Web version: the calculator fills the window's height on a wide screen instead of leaving space above it; the browser-tab icon follows the theme; "Use it on your phone" becomes "Use it on a phone or tablet".
@@ -77,6 +80,9 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## 正體中文
 
 ### 尚未發布
+- （目前沒有）
+
+### 3.2.0
 - App 圖示跟著設定裡選的主題變色（不跟深色模式自動切換）。離開 App 時才換；部分桌面（包括 Pixel）換完後要把圖示重新放回主畫面。
 - 淺色主題的太陽能板改成較柔和的灰色。
 - 網頁版：寬螢幕上計算機會填滿視窗高度，上方不再留空白；瀏覽器分頁圖示跟著主題變色；「在手機上使用」改成「在行動裝置上使用」。
