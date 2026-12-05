@@ -263,10 +263,22 @@ public class SettingsActivity extends Activity {
         LinearLayout about = section(page, I18n.t("about"));
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) {}
-        about.addView(label(String.valueOf(getApplicationInfo().loadLabel(getPackageManager())), 17, t700, txt));
+        // the app icon (in the current theme's colours) left of the name and version, as on an app-info page
+        LinearLayout idRow = new LinearLayout(this);
+        idRow.setOrientation(LinearLayout.HORIZONTAL);
+        idRow.setGravity(Gravity.CENTER_VERTICAL);
+        idRow.setPadding(0, 0, 0, dp(4));     // the icon's shadow room adds the rest of the usual 12 dp
+        View icon = appIcon();
+        if (icon != null) idRow.addView(icon);
+        LinearLayout idText = new LinearLayout(this);
+        idText.setOrientation(LinearLayout.VERTICAL);
+        idText.setPadding(icon != null ? dp(14) : 0, 0, 0, 0);
+        idText.addView(label(String.valueOf(getApplicationInfo().loadLabel(getPackageManager())), 17, t700, txt));
         TextView v = label(I18n.t("version") + " " + ver, 13, t500, sub);
-        v.setPadding(0, dp(2), 0, dp(12));
-        about.addView(v);
+        v.setPadding(0, dp(2), 0, 0);
+        idText.addView(v);
+        idRow.addView(idText);
+        about.addView(idRow);
         about.addView(para(I18n.t("about_basis")));
         TextView made = para(I18n.t("about_made"));
         made.setText(bold(I18n.t("about_made"), AUTHOR));
@@ -283,6 +295,35 @@ public class SettingsActivity extends Activity {
         scroll.addView(page);
         final int keep = y;
         scroll.post(new Runnable() { @Override public void run() { scroll.scrollTo(0, keep); } });
+    }
+
+    static String iconDir;   // tests only: where to read the icon foregrounds when resources are not available
+
+    /** the theme's launcher-icon calculator on a square raised tile of the theme's background colour; null if missing */
+    private View appIcon() {
+        android.graphics.Bitmap fg = null;
+        int res = getResources().getIdentifier("ic_fg_" + t.id, "mipmap", getPackageName());
+        try { if (res != 0) fg = android.graphics.BitmapFactory.decodeResource(getResources(), res); } catch (Exception e) {}
+        if (fg == null && iconDir != null) fg = android.graphics.BitmapFactory.decodeFile(iconDir + "/ic_fg_" + t.id + ".png");
+        if (fg == null) return null;
+        final android.graphics.Bitmap bm = fg;
+        // an adaptive icon shows the middle 72 of its 108 dp; the tile shows that same part
+        final android.graphics.Rect src = new android.graphics.Rect(bm.getWidth() / 6, bm.getHeight() / 6, bm.getWidth() * 5 / 6, bm.getHeight() * 5 / 6);
+        final Raised tile = new Raised(t.bg, Raised.mix(t.bg, t.dark ? 0xFF000000 : t.bezelBot, .5f),
+                t.dark ? Raised.mix(t.bg, 0xFF000000, .4f) : t.bezelLine, t.dark, den(), 11, 2.5f, 2, 3);
+        tile.pressable = false;
+        tile.centred = true;                     // as much room above the face as below, so it lines up with the text
+        final Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        View v = new View(this) {
+            final android.graphics.RectF face = new android.graphics.RectF();
+            @Override protected void onDraw(Canvas c) {
+                face.set(tile.padL(), tile.padT(), getWidth() - tile.padL(), getHeight() - tile.padB());
+                c.drawBitmap(bm, src, face, pt);
+            }
+        };
+        v.setBackground(tile);
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(48) + 2 * tile.padL(), dp(48) + 2 * tile.padB()));
+        return v;
     }
 
     /** the full text of both font licences, as the OFL asks to ship with the fonts */

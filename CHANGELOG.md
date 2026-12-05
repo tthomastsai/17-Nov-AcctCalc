@@ -12,6 +12,7 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 - Web version: in a computer's browser window of any shape, the calculator fills the window (the keys take up the height that is left); on touch screens it behaves as in the Android app. This replaces the landscape-only rule of 3.2.1.
 - Web version: the fonts appear as soon as the page loads, not only after the first key press.
 - Web version: holding a key on a physical keyboard enters it once and keeps the key down, instead of bouncing and repeating.
+- About: the app icon, on a square raised tile in the current theme's colours, sits left of the name and version (Android and web).
 
 ### 3.2.1
 - Web version: filling the window's height now applies only to landscape windows (a computer, a tablet on its side). On upright screens a lower key height makes the calculator shorter again instead of larger, as in 3.1.0.
@@ -88,6 +89,7 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 - 網頁版：在電腦瀏覽器裡，不論視窗是什麼形狀，計算機都會填滿視窗（按鍵吃掉剩下的高度）；觸控螢幕則與 Android App 相同。取代 3.2.1 只看橫向的規則。
 - 網頁版：網頁一載入字體就會顯示，不必等按下第一個按鍵。
 - 網頁版：用實體鍵盤按住按鍵時只輸入一次並保持按下，不再先彈起又連續輸入。
+- 關於：名稱與版本左邊加上 App 圖示，為跟隨目前主題配色的方形浮起圖塊（Android 與網頁版）。
 
 ### 3.2.1
 - 網頁版：填滿視窗高度只在橫向視窗（電腦、橫放的平板）生效。直向螢幕（手機、直拿的平板）調低按鍵高度時，計算機會變矮，不會反而變大，與 3.1.0 相同。
