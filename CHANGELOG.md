@@ -9,7 +9,7 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## English
 
 ### Unreleased
-- (nothing yet)
+- Web version: filling the window's height now applies only to landscape windows (a computer, a tablet on its side). On upright screens a lower key height makes the calculator shorter again instead of larger, as in 3.1.0.
 
 ### 3.2.0
 - The launcher icon follows the colour theme chosen in Settings (not the automatic dark-mode switch). It changes when you leave the app; some launchers, Pixel's included, then need the icon put back on the home screen.
@@ -80,7 +80,7 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## 正體中文
 
 ### 尚未發布
-- （目前沒有）
+- 網頁版：填滿視窗高度只在橫向視窗（電腦、橫放的平板）生效。直向螢幕（手機、直拿的平板）調低按鍵高度時，計算機會變矮，不會反而變大，與 3.1.0 相同。
 
 ### 3.2.0
 - App 圖示跟著設定裡選的主題變色（不跟深色模式自動切換）。離開 App 時才換；部分桌面（包括 Pixel）換完後要把圖示重新放回主畫面。
