@@ -9,6 +9,9 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## English
 
 ### Unreleased
+- (nothing yet)
+
+### 3.2.1
 - Web version: filling the window's height now applies only to landscape windows (a computer, a tablet on its side). On upright screens a lower key height makes the calculator shorter again instead of larger, as in 3.1.0.
 
 ### 3.2.0
@@ -80,6 +83,9 @@ Changes are listed under *Unreleased* until a batch is released; see [`docs/DESI
 ## 正體中文
 
 ### 尚未發布
+- （目前沒有）
+
+### 3.2.1
 - 網頁版：填滿視窗高度只在橫向視窗（電腦、橫放的平板）生效。直向螢幕（手機、直拿的平板）調低按鍵高度時，計算機會變矮，不會反而變大，與 3.1.0 相同。
 
 ### 3.2.0
