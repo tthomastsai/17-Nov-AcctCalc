@@ -420,13 +420,21 @@ function layout() {
   const cw = cv.clientWidth, ch0 = cv.clientHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch0 * dpr);
   W = cv.width; H = cv.height;
-  // The calculator is 100u wide and 205u tall at full key height. It scales to whichever of width or height runs out
-  // first, counting the chosen key height, so on a wide, short window (a computer) it fills the height instead of
-  // leaving a band of empty space above it.
+  // The calculator is 100u wide and 205u tall at full key height.
+  // Upright screens (phones, a tablet held upright): the size ignores the key height, so a lower key height gives
+  //   shorter keys and a shorter calculator, with the space left over placed by the position setting.
+  // Landscape windows (a computer, a tablet on its side): the size counts the key height, so the calculator fills
+  //   the window's height instead of leaving a band of empty space above it.
   const FIXED = 6 + 15.3 + 27.9 + 6 + 7, KEYS = 205 - FIXED;
-  u = Math.min(W / 100, H / (8 + FIXED + KEYS * keyScale));
-  const fixed = FIXED * u;
-  const hkS = Math.min(KEYS * keyScale * u, H - 8 * u - fixed), ch = fixed + hkS;
+  let hkS;
+  if (W > H) {
+    u = Math.min(W / 100, H / (8 + FIXED + KEYS * keyScale));
+    hkS = Math.min(KEYS * keyScale * u, H - 8 * u - FIXED * u);
+  } else {
+    u = Math.min(W / 100, H / 200);
+    hkS = (Math.min(H - 8 * u, 205 * u) - FIXED * u) * keyScale;
+  }
+  const fixed = FIXED * u, ch = fixed + hkS;
   const left0 = (W - 100 * u) / 2, top0 = 4 * u + Math.max(0, H - ch - 8 * u) * align;
   contentL = left0 + 6 * u; contentR = left0 + 94 * u;
   const keysBottom = top0 + ch - 7 * u;
