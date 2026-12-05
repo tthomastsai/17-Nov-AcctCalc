@@ -747,8 +747,8 @@ function pressable(elm, lip, side, thick, off, blur, sh) {
   elm.addEventListener("pointerdown", down);
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => elm.addEventListener(ev, up));
 }
-/* browser-tab icon: the launcher icon's calculator drawn in the current theme's colours */
-function setFavicon() {
+/* the launcher icon's calculator drawn in the current theme's colours, as SVG (browser tab, About card) */
+function calcSvg() {
   const keyFill = (row, col) => row === 0 || col === 3 ? th.fn[0] : (col === 0 && row >= 2 ? th.acc[0] : th.num[0]);
   const keySide = (row, col) => row === 0 || col === 3 ? th.fn[2] : (col === 0 && row >= 2 ? th.acc[2] : th.num[2]);
   let keys = "";
@@ -761,6 +761,10 @@ function setFavicon() {
     `<rect x="2" y="1" width="60" height="80" rx="7" fill="${th.bezelTop}"/>` +
     `<rect x="8" y="7" width="48" height="18" rx="2.5" fill="${th.frame}"/><rect x="10" y="9" width="44" height="14" rx="1.5" fill="${th.dark ? "#8F978C" : "#B2B8AF"}"/>` +
     keys + `</svg>`;
+  return svg;
+}
+function setFavicon() {
+  const svg = calcSvg();
   let link = document.querySelector('link[rel="icon"]');
   if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
   link.type = "image/svg+xml"; link.href = "data:image/svg+xml," + encodeURIComponent(svg);
@@ -934,8 +938,16 @@ function buildSettings() {
 
   // about
   const ab = card(t("about"));
-  const nm = el("div", null, t("title")); nm.style.cssText = "font-size:17px;font-weight:700"; ab.appendChild(nm);
-  const ver = el("div", null, t("web_edition") + " " + APP_VERSION); ver.style.cssText = "font-size:13px;font-weight:500;margin:2px 0 12px;color:" + th.sub; ab.appendChild(ver);
+  // the app icon (in the current theme's colours) left of the name and version, as on an app-info page
+  const idRow = el("div"); idRow.style.cssText = "display:flex;align-items:center;gap:14px;margin:0 0 12px";
+  const tile = el("div"); tile.style.cssText = "flex:none;width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:4px";
+  raised(tile, th.bg, mixHex(th.bg, th.dark ? "#000000" : th.bezelBot, .5), th.dark ? mixHex(th.bg, "#000000", .4) : th.bezelLine, { thick: 2.5, off: 2, blur: 3, rim: false });
+  const img = el("img"); img.alt = ""; img.src = "data:image/svg+xml," + encodeURIComponent(calcSvg()); img.style.cssText = "height:37px;width:auto;display:block";
+  tile.appendChild(img); idRow.appendChild(tile);
+  const idText = el("div");
+  const nm = el("div", null, t("title")); nm.style.cssText = "font-size:17px;font-weight:700"; idText.appendChild(nm);
+  const ver = el("div", null, t("web_edition") + " " + APP_VERSION); ver.style.cssText = "font-size:13px;font-weight:500;margin-top:2px;color:" + th.sub; idText.appendChild(ver);
+  idRow.appendChild(idText); ab.appendChild(idRow);
   ab.appendChild(el("p", "para", t("about_basis")));
   const made = el("p", "para"), mt = t("about_made"), mi = mt.indexOf("tthomastsai");   // author name in bold
   made.append(mt.slice(0, mi), el("b", null, "tthomastsai"), mt.slice(mi + 11)); ab.appendChild(made);
