@@ -415,21 +415,23 @@ let W = 0, H = 0, u = 0, contentL = 0, contentR = 0, headTop = 0, fs = 1;
 const bezel = {}, frame = {}, lcd = {};
 const inset = (src, d) => ({ l: src.l + d, t: src.t + d, r: src.r - d, b: src.b - d });
 
+const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;   // a touch-first device, not a computer
 function layout() {
   const dpr = window.devicePixelRatio || 1;
   const cw = cv.clientWidth, ch0 = cv.clientHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch0 * dpr);
   W = cv.width; H = cv.height;
   // The calculator is 100u wide and 205u tall at full key height.
-  // Upright screens (phones, a tablet held upright): the size ignores the key height, so a lower key height gives
-  //   shorter keys and a shorter calculator, with the space left over placed by the position setting.
-  // Landscape windows (a computer, a tablet on its side): the size counts the key height, so the calculator fills
-  //   the window's height instead of leaving a band of empty space above it.
+  // Touch screens (phones, tablets): the size ignores the key height, so a lower key height gives shorter keys and
+  //   a shorter calculator, with the space left over placed by the position setting (as in the Android app).
+  // Mouse or trackpad (a computer's browser window, any shape): the calculator fills the window. It grows until
+  //   the width or the height runs out, and the keys then take up the height that is left (up to 1.6 times their
+  //   normal height), so no band of empty space is left above it.
   const FIXED = 6 + 15.3 + 27.9 + 6 + 7, KEYS = 205 - FIXED;
   let hkS;
-  if (W > H) {
+  if (!TOUCH) {
     u = Math.min(W / 100, H / (8 + FIXED + KEYS * keyScale));
-    hkS = Math.min(KEYS * keyScale * u, H - 8 * u - FIXED * u);
+    hkS = Math.min(H - 8 * u - FIXED * u, 1.6 * KEYS * u);
   } else {
     u = Math.min(W / 100, H / 200);
     hkS = (Math.min(H - 8 * u, 205 * u) - FIXED * u) * keyScale;
@@ -701,10 +703,15 @@ document.addEventListener("keydown", e => {
   const k = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
   if (!k) return;
   e.preventDefault();
+  if (e.repeat) return;                 // holding a key enters it once, as on the real calculator, and keeps it down
   const key = keys.find(x => x.k === k);
-  if (key) { key.holdUntil = performance.now() + 90; }
+  if (key) { key.down = true; key.holdUntil = performance.now() + 70; heldKeys.set(e.code || e.key, key); }
   eng.press(k); invalidate();
 });
+const heldKeys = new Map();
+const keyUp = code => { const key = heldKeys.get(code); if (key) { key.down = false; heldKeys.delete(code); invalidate(); } };
+document.addEventListener("keyup", e => keyUp(e.code || e.key));
+window.addEventListener("blur", () => { for (const c of [...heldKeys.keys()]) keyUp(c); });
 window.addEventListener("resize", () => { layout(); invalidate(); });
 
 /* ================= settings sheet ================= */
@@ -1010,7 +1017,13 @@ applyChrome();
 layout();
 invalidate();
 if (document.fonts) {
-  Promise.all([400, 500, 700].map(w => document.fonts.load(`${w} 20px 'Google Sans'`)).concat(document.fonts.load("20px 'AcctCalc Seven'"))).then(() => { layout(); invalidate(); }).catch(() => {});
+  // the embedded @font-face rules sit after this script, so load the fonts once the page is complete, and redraw
+  // whenever any font finishes loading: the canvas does not repaint by itself when a font arrives
+  const loadFonts = () => Promise.all([400, 500, 700].map(w => document.fonts.load(`${w} 20px 'Google Sans'`))
+    .concat(document.fonts.load("20px 'AcctCalc Seven'"))).then(() => { layout(); invalidate(); }).catch(() => {});
+  document.fonts.addEventListener("loadingdone", () => { layout(); invalidate(); });
+  if (document.readyState === "complete") loadFonts(); else window.addEventListener("load", loadFonts);
+  document.fonts.ready.then(() => { layout(); invalidate(); });
 }
 if (store.get("tourDone", "0") !== "1") setTimeout(startTour, 350);
 window.calcPress = k => { eng.press(k); invalidate(); };       // for testing
