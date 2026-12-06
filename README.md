@@ -57,6 +57,24 @@ After a calculation, the calculator remembers one of its numbers as a constant. 
 - When a negative number fills all 12 digits there is no room for the minus sign, so the MINUS indicator shows it instead.
 - Results longer than 12 digits show ERROR with the first 12 significant digits (`123456789 × 8888 =` → `E 1.09728394063`). Press CE to clear the error and carry on with that number.
 
+### Avoiding lost digits
+
+The 12 digits are the 12 places on the display, not 12 significant digits: zeros before or after the decimal point take up places too. A small result such as 0.00000135802 keeps only 6 significant digits, and in 13900.3456789 only 7 places are left for the decimals. The error then grows in three cases:
+
+- **Dividing by a very small number**: the few digits it kept are magnified.
+- **Subtracting two large numbers that are nearly equal**: the matching leading digits cancel, and what is left is mostly the cut-off tail.
+- **Dividing first and multiplying by a large amount afterwards**: `2 ÷ 3 × 1500000000 =` gives 999,999,999.99, but `2 × 1500000000 ÷ 3 =` gives 1,000,000,000.
+
+Simultaneous equations solved with Cramer's rule hit the first two: the determinant is the difference of two close products, and everything is divided by it. For 1.234567x + 2.345678y = 5925.923 and 1.234568x + 2.345681y = 5925.930 (answer x = 1000, y = 2000) it gives x = 999.985272676, y = 2000.00736366.
+
+How to avoid it:
+
+- Multiply before you divide.
+- For simultaneous equations, subtract one equation from the other first and scale the result to whole numbers. Above, the difference is 0.000001x + 0.000003y = 0.007; × 10⁶ gives x + 3y = 7000. Putting x = 7000 − 3y into the first equation gives 2716.046 ÷ 1.358023 = 2000 exactly.
+- Copy intermediate results in full from the display; don't round them yourself.
+
+The real calculator works the same way, so these habits carry straight over to the exam.
+
 ### Settings
 
 Tap ⚙ to open the settings page.
@@ -175,6 +193,24 @@ Google Sans is licensed under the SIL Open Font License 1.1 (`app/assets/fonts/O
 - 上方印有 MINUS、MEMORY、ERROR、GRAND TOTAL，作用中的項目下方橫條會亮起。
 - 12 位數全滿的負數，負號改由 MINUS 指示表示；其他負數的負號放在數字前面。
 - 超過 12 位數時顯示 ERROR 和前 12 位有效數字（`123456789 × 8888 =` → `E 1.09728394063`），按 CE 去掉錯誤後可以繼續計算。
+
+#### 避免位數不夠造成的誤差
+
+12 位指的是螢幕上的 12 格，不是 12 位有效數字：小數點前後的 0 也佔格子。像 0.00000135802 只剩 6 位有效數字，13900.3456789 的小數也只剩 7 位。以下三種情況誤差會變大：
+
+- **除以很小的數**：它僅剩的幾位數字裡的誤差會被放大。
+- **兩個很接近的大數相減**：前面相同的位數抵銷掉，剩下的大多是被截掉後殘缺的尾巴。
+- **先除再乘大金額**：`2 ÷ 3 × 1500000000 =` 得到 999,999,999.99，`2 × 1500000000 ÷ 3 =` 才是 1,000,000,000。
+
+用克拉瑪公式解聯立方程式剛好同時碰到前兩種：行列式是兩個相近的乘積相減，最後還要除以它。例如 1.234567x + 2.345678y = 5925.923、1.234568x + 2.345681y = 5925.930（答案 x = 1000、y = 2000），這樣算會得到 x = 999.985272676、y = 2000.00736366。
+
+避免的方法：
+
+- 先乘後除。
+- 聯立方程式先把兩式相減，再乘成整數。上面的例子相減後是 0.000001x + 0.000003y = 0.007，乘以 10⁶ 得到 x + 3y = 7000；把 x = 7000 − 3y 代回第一式，得到 2716.046 ÷ 1.358023 = 2000，剛好整除。
+- 中間結果照螢幕抄完整，不要自己先四捨五入。
+
+實機也是同樣的算法，在這裡養成的習慣可以直接用在考場上。
 
 ### 設定
 
