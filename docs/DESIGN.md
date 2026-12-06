@@ -15,7 +15,7 @@ Decisions that are settled, things deliberately left out, and how changes are ma
 ### Settled
 
 - **Look:** a replica of the LIBERTY LB-5003CA: raised opaque keys with a soft shadow, thickness, a lighter top lip and a hairline rim that fades out downwards; LCD; solar panel and "12 digits" header. The settings page uses the same look.
-- **Behaviour:** follows the real calculator, checked key by key on the device (see the key table in the README and `test/cases.txt`). When the app and the device disagree, the device wins. That includes cutting every result off at 12 digits instead of rounding, the logic shared by the LIBERTY and emore exam calculators (not Casio's).
+- **Behaviour:** follows the real calculator, checked key by key on the device (see the key table in the README and `test/cases.txt`). When the app and the device disagree, the device wins. That includes cutting every result off at 12 digits instead of rounding, the logic shared by the LIBERTY and emore exam calculators (not Casio's). The engine uses decimal arithmetic (BigDecimal on Android, BigInt on the web) so that this matches digit for digit.
 - **Themes:** five (Classic Cream, Obsidian, Mint, Sakura Pink, Sky Blue). Obsidian is used automatically in dark mode if that option is on.
 - **Fonts:** Google Sans for the interface and digits; AcctCalc Seven as the optional seven-segment display font.
 - **Material 3:** only the dark-mode switch is a Material 3 component; everything else keeps the calculator's look.
@@ -32,7 +32,7 @@ Decisions that are settled, things deliberately left out, and how changes are ma
 | An OFF key | A phone app has no use for it; the key opens Settings instead |
 | Drawing the curved body, an analogue-style display font | Not wanted |
 | Wider keys on iPad | Very wide keys are not easier to use |
-| From code reviews: BigDecimal arithmetic, encapsulating the engine's fields, restoring state after the process is killed, an enum state machine, CI | Deferred: the tests cover the behaviour and none of these changes what the user sees |
+| From code reviews: encapsulating the engine's fields, restoring state after the process is killed, an enum state machine, CI | Deferred: the tests cover the behaviour and none of these changes what the user sees |
 
 ### How changes are made
 
@@ -52,7 +52,7 @@ Decisions that are settled, things deliberately left out, and how changes are ma
 ### 已經定案
 
 - **外觀：** 仿利百代 LB-5003CA：不透明的立體按鍵，有柔和陰影、厚度、頂端較亮的邊和往下淡出的細邊線；液晶螢幕；上方的太陽能板與「12 digits」字樣。設定頁使用同一套質感。
-- **行為：** 以實機為準，逐一按鍵在實機上確認（見 README 的按鍵表和 `test/cases.txt`）。App 和實機不同時，以實機為準。包括每一步結果無條件捨去到 12 位數、而不是四捨五入，這是利百代、emore 等國考計算機共同的邏輯（Casio 不同）。
+- **行為：** 以實機為準，逐一按鍵在實機上確認（見 README 的按鍵表和 `test/cases.txt`）。App 和實機不同時，以實機為準。包括每一步結果無條件捨去到 12 位數、而不是四捨五入，這是利百代、emore 等國考計算機共同的邏輯（Casio 不同）。運算用十進位（Android 用 BigDecimal、網頁版用 BigInt），才能逐位與實機相同。
 - **主題：** 五個（經典奶油、曜石黑、薄荷綠、櫻花粉、天空藍）。開啟選項時，深色模式自動換成曜石黑。
 - **字型：** 介面和數字用 Google Sans；螢幕數字可選自製的七段字型 AcctCalc Seven。
 - **Material 3：** 只有深色模式開關是 Material 3 元件，其餘維持計算機的質感。
@@ -69,7 +69,7 @@ Decisions that are settled, things deliberately left out, and how changes are ma
 | OFF 鍵 | 手機上用不到，那個位置改成設定鍵 |
 | 畫出機身曲線、類比風格的螢幕字型 | 不需要 |
 | iPad 上把按鍵拉寬 | 太寬的按鍵不一定比較好按 |
-| 程式碼審查提過的：改用 BigDecimal、封裝計算引擎的欄位、App 被系統關掉後還原狀態、enum 狀態機、CI | 暫緩：測試已經涵蓋行為，這些都不會改變使用者看到的結果 |
+| 程式碼審查提過的：封裝計算引擎的欄位、App 被系統關掉後還原狀態、enum 狀態機、CI | 暫緩：測試已經涵蓋行為，這些都不會改變使用者看到的結果 |
 
 ### 之後怎麼改版
 
